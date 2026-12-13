@@ -2,23 +2,33 @@ import React from 'react';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import HourglassTopIcon from '@mui/icons-material/HourglassTop';
+import NotificationsIcon from '@mui/icons-material/Notifications';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import {
   AppBar,
   Avatar,
+  Badge,
   Box,
   Chip,
   Container,
+  IconButton,
   Stack,
   Toolbar,
+  Tooltip,
   Typography,
 } from '@mui/material';
 
 interface HeaderProps {
   apiOnline: boolean | null;
+  unreadNotifications: number;
+  onOpenNotifications: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ apiOnline }) => {
+export const Header: React.FC<HeaderProps> = ({
+  apiOnline,
+  unreadNotifications,
+  onOpenNotifications,
+}) => {
   const statusConfig =
     apiOnline === null
       ? {
@@ -104,19 +114,40 @@ export const Header: React.FC<HeaderProps> = ({ apiOnline }) => {
             </Box>
           </Stack>
 
-          <Chip
-            icon={statusConfig.icon}
-            label={statusConfig.label}
-            sx={{
-              bgcolor: 'rgba(255, 255, 255, 0.08)',
-              color: '#ffffff',
-              border: '1px solid rgba(255, 255, 255, 0.16)',
-              fontWeight: 600,
-              '& .MuiChip-icon': {
-                color: statusConfig.color,
-              },
-            }}
-          />
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+            <Tooltip title="Notificaciones regulatorias">
+              <IconButton
+                onClick={onOpenNotifications}
+                aria-label="Abrir notificaciones regulatorias"
+                sx={{
+                  color: '#ffffff',
+                  bgcolor: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.16)',
+                  '&:hover': {
+                    bgcolor: 'rgba(255, 255, 255, 0.16)',
+                  },
+                }}
+              >
+                <Badge badgeContent={unreadNotifications} color="error">
+                  <NotificationsIcon fontSize="small" />
+                </Badge>
+              </IconButton>
+            </Tooltip>
+
+            <Chip
+              icon={statusConfig.icon}
+              label={statusConfig.label}
+              sx={{
+                bgcolor: 'rgba(255, 255, 255, 0.08)',
+                color: '#ffffff',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                fontWeight: 600,
+                '& .MuiChip-icon': {
+                  color: statusConfig.color,
+                },
+              }}
+            />
+          </Stack>
         </Toolbar>
       </Container>
     </AppBar>

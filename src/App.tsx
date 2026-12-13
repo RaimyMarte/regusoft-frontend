@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Alert,
   Box,
@@ -8,14 +8,35 @@ import {
   Typography,
 } from '@mui/material';
 import { Header } from './components/Header';
+import { NotificationsDrawer } from './components/NotificationsDrawer';
 import { RecordFilters } from './components/RecordFilters';
 import { RecordForm } from './components/RecordForm';
 import { RecordsTable } from './components/RecordsTable';
 import { SummaryCards } from './components/SummaryCards';
-import { useApiHealth, useRegulatoryRecords } from './hooks';
+import {
+  useApiHealth,
+  useNotifications,
+  useRegulatoryRecords,
+} from './hooks';
+import {
+  CreateRegulatoryRecordPayload,
+  RegulatoryRecordStatus,
+} from './types/regulatoryRecord';
 
 export const App: React.FC = () => {
   const { apiOnline, setApiOnline } = useApiHealth();
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+
+  const {
+    notifications,
+    unreadCount,
+    isLoading: isLoadingNotifications,
+    markingId,
+    error: notificationsError,
+    markAsRead,
+    refresh: refreshNotifications,
+  } = useNotifications();
+
   const {
     records,
     summary,
@@ -31,6 +52,22 @@ export const App: React.FC = () => {
     advanceStatus,
   } = useRegulatoryRecords({ onConnectionChange: setApiOnline });
 
+  const handleCreateRecord = useCallback(
+    async (payload: CreateRegulatoryRecordPayload) => {
+      await createRecord(payload);
+      await refreshNotifications();
+    },
+    [createRecord, refreshNotifications]
+  );
+
+  const handleAdvanceStatus = useCallback(
+    async (id: string, nextStatus: RegulatoryRecordStatus) => {
+      await advanceStatus(id, nextStatus);
+      await refreshNotifications();
+    },
+    [advanceStatus, refreshNotifications]
+  );
+
   return (
     <Box
       sx={{
@@ -40,7 +77,22 @@ export const App: React.FC = () => {
         bgcolor: 'background.default',
       }}
     >
-      <Header apiOnline={apiOnline} />
+      <Header
+        apiOnline={apiOnline}
+        unreadNotifications={unreadCount}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+      />
+
+      <NotificationsDrawer
+        open={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        notifications={notifications}
+        unreadCount={unreadCount}
+        isLoading={isLoadingNotifications}
+        markingId={markingId}
+        error={notificationsError}
+        onMarkAsRead={markAsRead}
+      />
 
       <Container maxWidth="lg" component="main" sx={{ py: 3.5, flex: 1 }}>
         <Stack spacing={3}>
@@ -51,7 +103,7 @@ export const App: React.FC = () => {
           />
 
           <RecordForm
-            onCreateRecord={createRecord}
+            onCreateRecord={handleCreateRecord}
             isSubmitting={isSubmitting}
           />
 
@@ -82,7 +134,7 @@ export const App: React.FC = () => {
               records={records}
               isLoading={isLoading}
               updatingRecordId={updatingRecordId}
-              onAdvanceStatus={advanceStatus}
+              onAdvanceStatus={handleAdvanceStatus}
             />
           </Paper>
         </Stack>
