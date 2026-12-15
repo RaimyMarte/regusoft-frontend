@@ -7,25 +7,51 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { Header } from './components/Header';
-import { NotificationsDrawer } from './components/NotificationsDrawer';
-import { RecordFilters } from './components/RecordFilters';
-import { RecordForm } from './components/RecordForm';
-import { RecordsTable } from './components/RecordsTable';
-import { SummaryCards } from './components/SummaryCards';
 import {
-  useApiHealth,
+  AuthScreen,
+  AuthSession,
+  AuthUser,
+  SessionsDialog,
+  useAuth,
+} from '../features/auth';
+import {
+  NotificationsDrawer,
   useNotifications,
-  useRegulatoryRecords,
-} from './hooks';
+} from '../features/notifications';
 import {
   CreateRegulatoryRecordPayload,
+  RecordFilters,
+  RecordForm,
+  RecordsTable,
   RegulatoryRecordStatus,
-} from './types/regulatoryRecord';
+  SummaryCards,
+  useRegulatoryRecords,
+} from '../features/regulatory-records';
+import { Header } from '../shared/components/Header';
+import { useApiHealth } from '../shared/hooks/useApiHealth';
 
-export const App: React.FC = () => {
+interface AuthenticatedDashboardProps {
+  user: AuthUser;
+  canWrite: boolean;
+  currentSessionId: string | null;
+  sessions: AuthSession[];
+  isLoadingSessions: boolean;
+  onLoadSessions: () => Promise<void>;
+  onLogout: () => Promise<void>;
+}
+
+const AuthenticatedDashboard: React.FC<AuthenticatedDashboardProps> = ({
+  user,
+  canWrite,
+  currentSessionId,
+  sessions,
+  isLoadingSessions,
+  onLoadSessions,
+  onLogout,
+}) => {
   const { apiOnline, setApiOnline } = useApiHealth();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [sessionsOpen, setSessionsOpen] = useState(false);
 
   const {
     notifications,
@@ -68,6 +94,11 @@ export const App: React.FC = () => {
     [advanceStatus, refreshNotifications]
   );
 
+  const handleOpenSessions = useCallback(() => {
+    setSessionsOpen(true);
+    void onLoadSessions();
+  }, [onLoadSessions]);
+
   return (
     <Box
       sx={{
@@ -79,8 +110,11 @@ export const App: React.FC = () => {
     >
       <Header
         apiOnline={apiOnline}
+        user={user}
         unreadNotifications={unreadCount}
         onOpenNotifications={() => setNotificationsOpen(true)}
+        onOpenSessions={handleOpenSessions}
+        onLogout={() => void onLogout()}
       />
 
       <NotificationsDrawer
@@ -88,24 +122,44 @@ export const App: React.FC = () => {
         onClose={() => setNotificationsOpen(false)}
         notifications={notifications}
         unreadCount={unreadCount}
+        canWrite={canWrite}
         isLoading={isLoadingNotifications}
         markingId={markingId}
         error={notificationsError}
         onMarkAsRead={markAsRead}
       />
 
+      <SessionsDialog
+        open={sessionsOpen}
+        onClose={() => setSessionsOpen(false)}
+        sessions={sessions}
+        currentSessionId={currentSessionId}
+        isLoading={isLoadingSessions}
+        onLogout={onLogout}
+      />
+
       <Container maxWidth="lg" component="main" sx={{ py: 3.5, flex: 1 }}>
         <Stack spacing={3}>
+          {!canWrite && (
+            <Alert severity="info">
+              Has iniciado sesión con rol de solo lectura. Puedes consultar
+              expedientes y notificaciones, pero no crear ni modificar
+              registros.
+            </Alert>
+          )}
+
           <SummaryCards
             summary={summary}
             activeStatus={statusFilter}
             onSelectStatus={setStatusFilter}
           />
 
-          <RecordForm
-            onCreateRecord={handleCreateRecord}
-            isSubmitting={isSubmitting}
-          />
+          {canWrite && (
+            <RecordForm
+              onCreateRecord={handleCreateRecord}
+              isSubmitting={isSubmitting}
+            />
+          )}
 
           <Paper component="section" sx={{ p: 3 }}>
             <Box sx={{ mb: 2.5 }}>
@@ -133,6 +187,7 @@ export const App: React.FC = () => {
             <RecordsTable
               records={records}
               isLoading={isLoading}
+              canWrite={canWrite}
               updatingRecordId={updatingRecordId}
               onAdvanceStatus={handleAdvanceStatus}
             />
@@ -140,6 +195,48 @@ export const App: React.FC = () => {
         </Stack>
       </Container>
     </Box>
+  );
+};
+
+export const App: React.FC = () => {
+  const {
+    user,
+    isAuthenticated,
+    canWrite,
+    currentSessionId,
+    sessions,
+    isSubmitting,
+    isLoadingSessions,
+    authError,
+    setAuthError,
+    login,
+    register,
+    logout,
+    loadSessions,
+  } = useAuth();
+
+  if (!isAuthenticated || !user) {
+    return (
+      <AuthScreen
+        onLogin={login}
+        onRegister={register}
+        isSubmitting={isSubmitting}
+        authError={authError}
+        onClearError={() => setAuthError(null)}
+      />
+    );
+  }
+
+  return (
+    <AuthenticatedDashboard
+      user={user}
+      canWrite={canWrite}
+      currentSessionId={currentSessionId}
+      sessions={sessions}
+      isLoadingSessions={isLoadingSessions}
+      onLoadSessions={loadSessions}
+      onLogout={logout}
+    />
   );
 };
 
