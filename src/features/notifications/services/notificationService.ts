@@ -1,10 +1,10 @@
-import { RegulatoryNotification } from '../types/notification';
-import { ApiResponse } from '../types/regulatoryRecord';
 import {
   extractApiError,
   httpClient,
   unwrapApiResponse,
-} from './httpClient';
+} from '../../../core/api/httpClient';
+import { ApiResponse } from '../../../core/api/types';
+import { RegulatoryNotification } from '../types/notification';
 
 export const notificationService = {
   async listNotifications(): Promise<RegulatoryNotification[]> {

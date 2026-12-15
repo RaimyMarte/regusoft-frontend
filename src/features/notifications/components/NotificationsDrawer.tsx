@@ -15,6 +15,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+import { formatDateTime } from '../../../shared/utils/dateFormatter';
 import { NOTIFICATION_EVENT_LABELS } from '../constants/notificationLabels';
 import { RegulatoryNotification } from '../types/notification';
 
@@ -23,32 +24,19 @@ interface NotificationsDrawerProps {
   onClose: () => void;
   notifications: RegulatoryNotification[];
   unreadCount: number;
+  canWrite: boolean;
   isLoading: boolean;
   markingId: string | null;
   error: string | null;
   onMarkAsRead: (id: string) => Promise<void>;
 }
 
-const formatDateTime = (isoString: string): string => {
-  const parsed = new Date(isoString);
-  if (Number.isNaN(parsed.getTime())) {
-    return isoString;
-  }
-
-  return new Intl.DateTimeFormat('es-DO', {
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(parsed);
-};
-
 export const NotificationsDrawer: React.FC<NotificationsDrawerProps> = ({
   open,
   onClose,
   notifications,
   unreadCount,
+  canWrite,
   isLoading,
   markingId,
   error,
@@ -157,7 +145,11 @@ export const NotificationsDrawer: React.FC<NotificationsDrawerProps> = ({
                       mb: 1,
                     }}
                   >
-                    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+                    <Stack
+                      direction="row"
+                      spacing={0.75}
+                      sx={{ alignItems: 'center' }}
+                    >
                       <Chip
                         label={item.recordCode}
                         size="small"
@@ -196,12 +188,12 @@ export const NotificationsDrawer: React.FC<NotificationsDrawerProps> = ({
                   <Typography
                     variant="body2"
                     color="text.secondary"
-                    sx={{ mb: item.isRead ? 0 : 1.5 }}
+                    sx={{ mb: !item.isRead && canWrite ? 1.5 : 0 }}
                   >
                     {item.message}
                   </Typography>
 
-                  {!item.isRead && (
+                  {!item.isRead && canWrite && (
                     <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
                       <Button
                         size="small"
