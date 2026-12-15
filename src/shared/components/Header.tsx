@@ -1,7 +1,9 @@
 import React from 'react';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import DevicesIcon from '@mui/icons-material/Devices';
 import ErrorIcon from '@mui/icons-material/Error';
 import HourglassTopIcon from '@mui/icons-material/HourglassTop';
+import LogoutIcon from '@mui/icons-material/Logout';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import {
@@ -17,17 +19,24 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { AuthUser, ROLE_LABELS } from '../../features/auth';
 
 interface HeaderProps {
   apiOnline: boolean | null;
+  user: AuthUser;
   unreadNotifications: number;
   onOpenNotifications: () => void;
+  onOpenSessions: () => void;
+  onLogout: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   apiOnline,
+  user,
   unreadNotifications,
   onOpenNotifications,
+  onOpenSessions,
+  onLogout,
 }) => {
   const statusConfig =
     apiOnline === null
@@ -67,11 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{ alignItems: 'center' }}
-          >
+          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
             <Avatar
               variant="rounded"
               sx={{
@@ -95,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({
                   ReguSoft – Regulated Platform
                 </Typography>
                 <Chip
-                  label="Unidad 1 · Vista Preliminar"
+                  label={ROLE_LABELS[user.role]}
                   size="small"
                   sx={{
                     bgcolor: 'rgba(56, 189, 248, 0.16)',
@@ -103,18 +108,16 @@ export const Header: React.FC<HeaderProps> = ({
                     border: '1px solid rgba(125, 211, 252, 0.25)',
                     fontWeight: 600,
                     fontSize: '0.7rem',
-                    textTransform: 'uppercase',
                   }}
                 />
               </Stack>
               <Typography variant="body2" sx={{ color: '#cbd5e1', mt: 0.4 }}>
-                Gestión centralizada de expedientes y requisitos de cumplimiento
-                normativo
+                Sesión de <strong>{user.name}</strong> ({user.email})
               </Typography>
             </Box>
           </Stack>
 
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
             <Tooltip title="Notificaciones regulatorias">
               <IconButton
                 onClick={onOpenNotifications}
@@ -123,14 +126,27 @@ export const Header: React.FC<HeaderProps> = ({
                   color: '#ffffff',
                   bgcolor: 'rgba(255, 255, 255, 0.08)',
                   border: '1px solid rgba(255, 255, 255, 0.16)',
-                  '&:hover': {
-                    bgcolor: 'rgba(255, 255, 255, 0.16)',
-                  },
+                  '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.16)' },
                 }}
               >
                 <Badge badgeContent={unreadNotifications} color="error">
                   <NotificationsIcon fontSize="small" />
                 </Badge>
+              </IconButton>
+            </Tooltip>
+
+            <Tooltip title="Gestionar sesiones activas">
+              <IconButton
+                onClick={onOpenSessions}
+                aria-label="Gestionar sesiones activas"
+                sx={{
+                  color: '#ffffff',
+                  bgcolor: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.16)',
+                  '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.16)' },
+                }}
+              >
+                <DevicesIcon fontSize="small" />
               </IconButton>
             </Tooltip>
 
@@ -147,6 +163,21 @@ export const Header: React.FC<HeaderProps> = ({
                 },
               }}
             />
+
+            <Tooltip title="Cerrar sesión">
+              <IconButton
+                onClick={onLogout}
+                aria-label="Cerrar sesión"
+                sx={{
+                  color: '#fca5a5',
+                  bgcolor: 'rgba(239, 68, 68, 0.12)',
+                  border: '1px solid rgba(248, 113, 113, 0.25)',
+                  '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.24)' },
+                }}
+              >
+                <LogoutIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
           </Stack>
         </Toolbar>
       </Container>

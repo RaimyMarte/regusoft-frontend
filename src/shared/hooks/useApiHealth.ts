@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { regulatoryRecordService } from '../services/regulatoryRecordService';
+import { regulatoryRecordService } from '../../features/regulatory-records';
 
 export function useApiHealth() {
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
