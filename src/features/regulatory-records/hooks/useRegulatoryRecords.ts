@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { regulatoryRecordService } from '../services/regulatoryRecordService';
 import {
   CreateRegulatoryRecordPayload,
@@ -7,7 +8,6 @@ import {
   RegulatoryRecordStatusFilter,
   RegulatoryRecordSummary,
 } from '../types/regulatoryRecord';
-import { useDebounce } from './useDebounce';
 
 const INITIAL_SUMMARY: RegulatoryRecordSummary = {
   total: 0,

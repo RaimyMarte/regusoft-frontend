@@ -15,6 +15,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import { formatDate } from '../../../shared/utils/dateFormatter';
 import {
   CATEGORY_LABELS,
   PRIORITY_LABELS,
@@ -30,6 +31,7 @@ import {
 interface RecordsTableProps {
   records: RegulatoryRecord[];
   isLoading: boolean;
+  canWrite: boolean;
   updatingRecordId: string | null;
   onAdvanceStatus: (
     id: string,
@@ -59,21 +61,10 @@ const getPriorityChipProps = (priority: RegulatoryRecordPriority) => {
   }
 };
 
-const formatDate = (isoString: string): string => {
-  const parsed = new Date(isoString);
-  if (Number.isNaN(parsed.getTime())) {
-    return isoString;
-  }
-  return new Intl.DateTimeFormat('es-DO', {
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
-  }).format(parsed);
-};
-
 export const RecordsTable: React.FC<RecordsTableProps> = ({
   records,
   isLoading,
+  canWrite,
   updatingRecordId,
   onAdvanceStatus,
 }) => {
@@ -201,17 +192,23 @@ export const RecordsTable: React.FC<RecordsTableProps> = ({
                 </TableCell>
                 <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                   {nextStatus ? (
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      endIcon={<ArrowForwardIcon fontSize="small" />}
-                      disabled={isUpdating}
-                      onClick={() => onAdvanceStatus(record.id, nextStatus)}
-                    >
-                      {isUpdating
-                        ? 'Actualizando...'
-                        : `Pasar a ${STATUS_LABELS[nextStatus]}`}
-                    </Button>
+                    canWrite ? (
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        endIcon={<ArrowForwardIcon fontSize="small" />}
+                        disabled={isUpdating}
+                        onClick={() => onAdvanceStatus(record.id, nextStatus)}
+                      >
+                        {isUpdating
+                          ? 'Actualizando...'
+                          : `Pasar a ${STATUS_LABELS[nextStatus]}`}
+                      </Button>
+                    ) : (
+                      <Typography variant="caption" color="text.secondary">
+                        Solo lectura
+                      </Typography>
+                    )
                   ) : (
                     <Chip
                       icon={<CheckCircleIcon fontSize="small" />}

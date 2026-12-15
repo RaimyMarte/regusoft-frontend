@@ -1,5 +1,10 @@
 import {
-  ApiResponse,
+  extractApiError,
+  httpClient,
+  unwrapApiResponse,
+} from '../../../core/api/httpClient';
+import { ApiResponse } from '../../../core/api/types';
+import {
   CreateRegulatoryRecordPayload,
   HealthPayload,
   ListRecordsPayload,
@@ -7,11 +12,6 @@ import {
   RegulatoryRecordStatus,
   RegulatoryRecordStatusFilter,
 } from '../types/regulatoryRecord';
-import {
-  extractApiError,
-  httpClient,
-  unwrapApiResponse,
-} from './httpClient';
 
 export interface ListRecordsParams {
   status?: RegulatoryRecordStatusFilter;
